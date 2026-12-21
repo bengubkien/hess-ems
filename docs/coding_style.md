@@ -25,7 +25,7 @@ Generated files in `firmware/App/generated/` and vendored libraries (`test/unity
 |---|---|---|
 | Public functions & types | `<module>_<name>` / `<name>_t` | `fast_expf`, `ocv_cell`, `pmp_in_t` |
 | Private (`static`) symbols | Short, descriptive `snake_case` | `eval_candidate`, `pack_u16_le` |
-| Macros & enum constants | `<MODULE>_<UPPER_SNAKE>` | `PARAM_N_CAND`, `LUT_SIZE`, `PIL_ERR_CRC` |
+| Macros & enum constants | `UPPER_SNAKE` (prefix when scoped) | `N_CAND`, `LUT_SIZE`, `PIL_ERR_CRC` |
 | Struct fields with units | Include unit suffix when helpful | `p_req_w`, `temp_c`, `f_kw` |
 | Include guards | `<FILENAME_H>` | `#ifndef FAST_MATH_H` |
 
