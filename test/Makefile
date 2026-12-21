@@ -13,17 +13,27 @@ BUILD := build
 
 vpath %.c $(APP)/common $(APP)/model $(APP)/costate $(APP)/ems $(APP)/pil $(APP)/generated
 
-BINS := $(BUILD)/test_smoke $(BUILD)/test_fast_math
+BINS := $(BUILD)/test_smoke $(BUILD)/test_fast_math $(BUILD)/test_ocv $(BUILD)/test_model
 
 .PHONY: test clean
 test: $(BINS)
 	$(BUILD)/test_smoke
 	$(BUILD)/test_fast_math
+	$(BUILD)/test_ocv
+	$(BUILD)/test_model
 
 $(BUILD)/test_smoke: $(BUILD)/test_smoke.o $(BUILD)/unity.o
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(BUILD)/test_fast_math: $(BUILD)/fast_math.o $(BUILD)/test_fast_math.o $(BUILD)/unity.o
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+$(BUILD)/test_ocv: $(BUILD)/ocv.o $(BUILD)/params.o $(BUILD)/test_ocv.o \
+                   $(BUILD)/vec_io.o $(BUILD)/unity.o
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+$(BUILD)/test_model: $(BUILD)/model.o $(BUILD)/ocv.o $(BUILD)/params.o \
+                     $(BUILD)/test_model.o $(BUILD)/unity.o
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(BUILD)/unity.o: unity/unity.c | $(BUILD)
