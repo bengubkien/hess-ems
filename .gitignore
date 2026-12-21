@@ -1,0 +1,17 @@
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.elf
+*.map
+*.list
+test/build*/
+test/data/*.bin
+firmware/build/
+__pycache__/
+# MATLAB
+*.asv
+*.mex*
+slprj/
+codegen/

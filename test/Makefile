@@ -1,0 +1,37 @@
+CC           := gcc
+SAN_FLAGS    := -fsanitize=address,undefined
+CFLAGS       := -std=c11 -O2 -g -Wall -Wextra -Werror -Wpedantic -Wshadow \
+                -Wdouble-promotion -Wfloat-conversion $(SAN_FLAGS) $(EXTRA_CFLAGS)
+UNITY_CFLAGS := -std=c11 -O2 -w
+LDFLAGS      := $(SAN_FLAGS)
+LDLIBS       := -lm
+
+APP   := ../firmware/App
+INC   := -Iunity -I$(APP)/common -I$(APP)/model -I$(APP)/costate \
+         -I$(APP)/ems -I$(APP)/pil -I$(APP)/generated
+BUILD := build
+
+vpath %.c $(APP)/common $(APP)/model $(APP)/costate $(APP)/ems $(APP)/pil $(APP)/generated
+
+BINS := $(BUILD)/test_smoke
+
+.PHONY: test clean
+test: $(BINS)
+	$(BUILD)/test_smoke
+
+$(BUILD)/test_smoke: $(BUILD)/test_smoke.o $(BUILD)/unity.o
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+$(BUILD)/unity.o: unity/unity.c | $(BUILD)
+	$(CC) $(UNITY_CFLAGS) $(INC) -c $< -o $@
+
+$(BUILD)/%.o: %.c | $(BUILD)
+	$(CC) $(CFLAGS) -MMD -MP $(INC) -c $< -o $@
+
+-include $(wildcard $(BUILD)/*.d)
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+clean:
+	rm -rf $(BUILD)
