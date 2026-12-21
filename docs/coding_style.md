@@ -23,11 +23,11 @@ Generated files in `firmware/App/generated/` and vendored libraries (`test/unity
 
 | Kind | Convention | Example |
 |---|---|---|
-| Public functions & types | `ems_<module>_<name>` / `<name>_t` | `ems_ocv_cell`, `ems_in_t` |
+| Public functions & types | `<module>_<name>` / `<name>_t` | `fast_expf`, `ocv_cell`, `ems_in_t` |
 | Private (`static`) symbols | Short, descriptive `snake_case` | `eval_candidate`, `pack_u16_le` |
-| Macros & enum constants | `EMS_<UPPER_SNAKE>` | `EMS_N_CAND`, `EMS_ERR_CRC` |
+| Macros & enum constants | `<MODULE>_<UPPER_SNAKE>` | `FAST_EXP_HI`, `EMS_N_CAND`, `PIL_ERR_CRC` |
 | Struct fields with units | Include unit suffix when helpful | `p_req_w`, `temp_c`, `f_kw` |
-| Include guards | `<FILENAME_H>` | `#ifndef EMS_MATH_H` |
+| Include guards | `<FILENAME_H>` | `#ifndef FAST_MATH_H` |
 
 ---
 
@@ -35,6 +35,7 @@ Generated files in `firmware/App/generated/` and vendored libraries (`test/unity
 
 1. **Contracts in `.h`, rationale in `.c`:**
    - Every public function, type, and struct field in `.h` documents **units** (`[V]`, `[W]`, `[A]`, `[degC]`, `[-]`), valid input domains, and accuracy/error bounds.
+   - Short `static inline` helpers in `.h` only need a 1-line `/** @brief ... */` comment; private `static` helpers in `.c` only need plain `/* ... */` comments when non-obvious.
    - Inside `.c`, comment **why** (numerical stability choices, complexity invariants, hardware quirks) — never narrate obvious C syntax.
 2. **No heavy ASCII boxes or Git-duplicated boilerplate:** Skip `@author`, `@date`, `@version`, and right-walled ASCII borders that drift on edits. Use lightweight Doxygen blocks (`/** ... */`) and single-line 80-column section dividers.
 
@@ -46,39 +47,41 @@ Generated files in `firmware/App/generated/` and vendored libraries (`test/unity
 
 ```c
 /**
- * @file   ems_math.h
+ * @file   fast_math.h
  * @brief  Single-precision math primitives and fast IEEE-754 transcendentals.
  *
  * Pure C11, zero dynamic allocation, no hardware/HAL dependencies.
  */
-#ifndef EMS_MATH_H
-#define EMS_MATH_H
-
-#include <stdint.h>
-
-/* ---- Public types -------------------------------------------------------- */
+#ifndef FAST_MATH_H
+#define FAST_MATH_H
 
 /* ---- Public API ---------------------------------------------------------- */
+
+/** @brief Clamp x to [lo, hi] (requires lo <= hi). */
+static inline float fast_clampf(float x, float lo, float hi)
+{
+    return (x < lo) ? lo : ((x > hi) ? hi : x);
+}
 
 /**
  * @brief  Fast single-precision exponential approximation.
  *
- * @param  x  Exponent input (finite; saturates cleanly outside [-88, 88]).
- * @return    Approximate exp(x), max relative error <= 2e-7 on [-10, 10].
+ * @param  x  Exponent input (finite; saturates cleanly outside [-87, 88]).
+ * @return    Approximate exp(x), max relative error <= 2e-7 on [-87, 88].
  */
-float ems_fast_expf(float x);
+float fast_expf(float x);
 
-#endif /* EMS_MATH_H */
+#endif /* FAST_MATH_H */
 ```
 
 ### Source (`.c`)
 
 ```c
 /**
- * @file   ems_math.c
+ * @file   fast_math.c
  * @brief  Implementation of fast single-precision math helpers.
  */
-#include "ems_math.h"
+#include "fast_math.h"
 
 /* ---- Private constants --------------------------------------------------- */
 
@@ -91,9 +94,9 @@ float ems_fast_expf(float x);
 
 ```c
 /**
- * @file   test_ems_math.c
- * @brief  Unity tests for ems_math against libm and edge cases.
+ * @file   test_fast_math.c
+ * @brief  Unity tests for fast_math against libm and edge cases.
  */
-#include "ems_math.h"
+#include "fast_math.h"
 #include "unity.h"
 ```
