@@ -33,8 +33,8 @@ c.inv_C_rate   = c.inv_Q;
 c.inv_Q_bat    = single(1 / (params.Q_LiB * 3600));
 c.C_sc         = single(params.C_SC);
 c.E_sc_max     = single(params.E_SC_max);
-c.u_min_w      = single(c.u_W(1));
-c.u_step_w     = single(c.u_W(2) - c.u_W(1));
+c.u_min        = single(c.u_W(1));
+c.u_step       = single(c.u_W(2) - c.u_W(1));
 c.inv_u_step   = single(1 / (double(c.u_W(2)) - double(c.u_W(1))));
 
 % Provenance block shared by every generated file.
@@ -52,7 +52,7 @@ scalars = {'eta', 'inv_eta', 'R_bat', 'four_R_bat', 'inv_2R_bat', 'R_sc', 'four_
     'sc_min', 'sc_max', 'h_A', 'inv_C_th', 'w_loss', 'inv_1000', 'w_SC', 'SoC_ref', ...
     'w_deg', 'beta_T', 'T_wear_ref', 'inv_C_rate', 'inv_Q_bat', 'w_hi', 'w_lo', ...
     'bar_hi', 'bar_lo', 'inv_bar_w', 'w_Tbar', 'T_ceil', 'inv_T_w', ...
-    'u_min_w', 'u_step_w', 'inv_u_step'};
+    'u_min', 'u_step', 'inv_u_step'};
 
 h = open_file(out_dir, 'params.h', 'Model and cost constants of the DA-PMP step.', stamp);
 fprintf(h, '#ifndef PARAMS_H\n#define PARAMS_H\n\n');
@@ -61,7 +61,7 @@ fprintf(h, '#define OCV_N_SOC   %d\n\n', numel(c.ocv_bp));
 for i = 1:numel(scalars)
     fprintf(h, '#define %-12s %s\n', upper(scalars{i}), lit(c.(scalars{i})));
 end
-fprintf(h, ['\nextern const float u_w[N_CAND];                  /* candidate battery powers [W] */\n' ...
+fprintf(h, ['\nextern const float u_candidate[N_CAND];          /* candidate battery powers [W] */\n' ...
     'extern const float ocv_soc[OCV_N_SOC];           /* OCV SoC breakpoints [-] */\n' ...
     'extern const float ocv_coef[OCV_N_SOC - 1][4];   /* ((a*dx + b)*dx + c)*dx + d */\n' ...
     'extern const float in_lo[4];                     /* clamp box: SoC_bat, SoC_SC, T, f */\n' ...
@@ -71,7 +71,7 @@ assert(numel(c.u_W) == 101, 'export_generated:candidates', 'N_CAND is fixed at 1
 
 s = open_file(out_dir, 'params.c', 'Arrays of the DA-PMP step.', stamp);
 fprintf(s, '#include "params.h"\n\n');
-write_array(s, 'const float u_w[N_CAND]', c.u_W, 6);
+write_array(s, 'const float u_candidate[N_CAND]', c.u_W, 6);
 write_array(s, 'const float ocv_soc[OCV_N_SOC]', c.ocv_bp, 6);
 write_array(s, 'const float ocv_coef[OCV_N_SOC - 1][4]', c.ocv_coef, 4);
 write_array(s, 'const float in_lo[4]', c.in_lo, 4);
