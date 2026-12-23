@@ -40,6 +40,19 @@ static inline float converter_power(float p)
 }
 
 /**
+ * @brief  Map storage-side terminal power back to DC-link power across the converter.
+ *
+ * Exact inverse of converter_power().
+ *
+ * @param  p_term  Storage terminal power [W] (positive = discharge, negative = charge).
+ * @return         DC-link power [W].
+ */
+static inline float converter_dc_power(float p_term)
+{
+    return (p_term >= 0.0f) ? (p_term * ETA) : (p_term * INV_ETA);
+}
+
+/**
  * @brief  Solve Thevenin branch current for P_term = (V_oc - R*I)*I.
  *
  * Uses the rationalized root 2*P_term / (V_oc + sqrt(disc)) to
@@ -62,6 +75,21 @@ static inline bool thevenin_current(float p_term, float v_oc, float v_oc_sqr, fl
         *i_out = 2.0f * p_term / (v_oc + sqrtf(discriminant));
         return true;
     }
+}
+
+/**
+ * @brief  Compute Thevenin terminal power from branch current: P_term = (V_oc - R*I)*I.
+ *
+ * Inverse of thevenin_current() on the physical branch I <= V_oc / (2*R).
+ *
+ * @param  i     Branch current [A] (positive = discharge).
+ * @param  v_oc  Open-circuit voltage [V].
+ * @param  r     Internal series resistance [Ohm].
+ * @return       Storage terminal power [W].
+ */
+static inline float thevenin_power(float i, float v_oc, float r)
+{
+    return (v_oc - r * i) * i;
 }
 
 /**

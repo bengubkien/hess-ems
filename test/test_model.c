@@ -24,6 +24,11 @@ static void test_converter_power(void)
     const float p_chg = converter_power(-10000.0f);
     TEST_ASSERT_FLOAT_WITHIN(1e-3f, -9500.0f, p_chg);
     TEST_ASSERT_TRUE(p_chg - (-10000.0f) > 0.0f);
+
+    /* Inverse round-trip: converter_dc_power(converter_power(p)) == p. */
+    TEST_ASSERT_FLOAT_WITHIN(1e-2f, 10000.0f, converter_dc_power(p_dis));
+    TEST_ASSERT_FLOAT_WITHIN(1e-2f, -10000.0f, converter_dc_power(p_chg));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, converter_dc_power(0.0f));
 }
 
 static void test_thevenin_current_and_cancellation(void)
@@ -39,8 +44,7 @@ static void test_thevenin_current_and_cancellation(void)
     for (size_t k = 0; k < n; k++) {
         const float pt = powers[k];
         TEST_ASSERT_TRUE(thevenin_current(pt, v_oc, v_oc2, FOUR_R_BAT, &i_out));
-        const float p_check = (v_oc - R_BAT * i_out) * i_out;
-        TEST_ASSERT_FLOAT_WITHIN(1e-2f, pt, p_check);
+        TEST_ASSERT_FLOAT_WITHIN(1e-2f, pt, thevenin_power(i_out, v_oc, R_BAT));
     }
 
     /* Tiny power (1 W at 330 V): Citardauq root preserves precision where V - sqrt(disc) loses it. */
