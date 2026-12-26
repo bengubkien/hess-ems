@@ -14,7 +14,8 @@ BUILD := build
 vpath %.c $(APP)/common $(APP)/model $(APP)/costate $(APP)/ems $(APP)/pil $(APP)/generated
 
 BINS := $(BUILD)/test_smoke $(BUILD)/test_fast_math $(BUILD)/test_ocv $(BUILD)/test_model \
-        $(BUILD)/test_costate_lut $(BUILD)/test_costate_nn $(BUILD)/test_pmp
+        $(BUILD)/test_costate_lut $(BUILD)/test_costate_nn $(BUILD)/test_pmp \
+        $(BUILD)/test_closed_loop
 
 .PHONY: test clean
 test: $(BINS)
@@ -25,6 +26,7 @@ test: $(BINS)
 	$(BUILD)/test_costate_lut
 	$(BUILD)/test_costate_nn
 	$(BUILD)/test_pmp
+	$(BUILD)/test_closed_loop
 
 $(BUILD)/test_smoke: $(BUILD)/test_smoke.o $(BUILD)/unity.o
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
@@ -52,6 +54,12 @@ $(BUILD)/test_pmp: $(BUILD)/pmp.o $(BUILD)/costate_lut.o $(BUILD)/costate_nn.o \
                    $(BUILD)/fast_math.o $(BUILD)/ocv.o $(BUILD)/params.o \
                    $(BUILD)/lut_data.o $(BUILD)/nn_data.o \
                    $(BUILD)/test_pmp.o $(BUILD)/vec_io.o $(BUILD)/unity.o
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+$(BUILD)/test_closed_loop: $(BUILD)/pmp.o $(BUILD)/model.o $(BUILD)/costate_lut.o \
+                           $(BUILD)/costate_nn.o $(BUILD)/fast_math.o $(BUILD)/ocv.o \
+                           $(BUILD)/params.o $(BUILD)/lut_data.o $(BUILD)/nn_data.o \
+                           $(BUILD)/test_closed_loop.o $(BUILD)/vec_io.o $(BUILD)/unity.o
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(BUILD)/unity.o: unity/unity.c | $(BUILD)
