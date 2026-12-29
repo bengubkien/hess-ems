@@ -1,18 +1,18 @@
 %% Phase 4: the C controller's unit-test vectors, run on the board
 % PHASE4_CHECK sends every record of the PC unit-test vectors (test/data/*.bin) to the
-% NUCLEO-G474RE over the binary link (host/pil/pil_link.m, docs/protocol.md) and applies
+% NUCLEO-G474RE over the binary link (host/pil/pil_link.m, pil_protocol.h) and applies
 % the checks and tolerances of the PC tests (test/test_ocv.c, test_costate_lut.c,
-% test_costate_nn.c, test_dapmp_step.c), in single precision where those use float.
+% test_costate_nn.c, test_pmp.c), in single precision where those use float.
 %
 %   OCV   |c - m| <= 1e-6 * |m|
 %   LUT   |c - m| <= 1e-6 * peak      (peak = max |m| in the file)
 %   NN    |c - m| <= 1e-5 * peak
 %   STEP  fallback equal; decision equal, or a near-tie in the MATLAB Hamiltonian;
-%         p_bat_w == u_w(idx); lambda within tol * peak; Hamiltonian of every candidate
-%         within 1e-4 (1 + |m|) plus the allowance for the lambda difference; a candidate
-%         feasible on one side only is a mask mismatch, tolerated unless it is a chosen one.
+%         p_bat_w == u_candidate(idx); lambda within tol * peak; Hamiltonian of every
+%         candidate within 1e-5 * (1 + |m| + |lam| * ds_bound) + lam_err * ds_bound;
+%         a candidate feasible on one side only is a mask mismatch, tolerated unless chosen.
 %
-% It also records the DWT cycles of the timed dapmp_step call that the board returns with
+% It also records the DWT cycles of the timed pmp_step call that the board returns with
 % every STEP reply. Writes results/phase4/summary.txt and results/phase4/phase4.mat, and
 % raises an error at the end (after writing) if there was a hard failure.
 %
@@ -95,7 +95,7 @@ L = {};
 L{end+1} = sprintf('Phase 4: C controller unit-test vectors on the board');
 L{end+1} = sprintf('Date: %s', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 L{end+1} = sprintf('MATLAB: %s', version);
-L{end+1} = sprintf('Link: %s at %d baud, binary protocol (docs/protocol.md)', PORT, BAUD);
+L{end+1} = sprintf('Link: %s at %d baud, binary PIL protocol (pil_protocol.h)', PORT, BAUD);
 L{end+1} = sprintf('Board info:');
 L{end+1} = strtrim(info);
 L{end+1} = '';
@@ -286,11 +286,11 @@ r.lines = [r.lines, first_failures(name, find(~good), @(i) sprintf('lambda board
 end
 
 function r = check_step(name, vec, b, tol, max_print)
-% test_dapmp_step.c, record by record.
+% Matches test/test_pmp.c, record by record.
 kind_name = {'US06', 'LA92', 'random', 'edge'};
-u_w = single(-50000 + 1500 * (0:100)).';          % dapmp_u_w
-inv_eta = single(1 / 0.95);                       % DAPMP_INV_ETA
-inv_e = single(4.47915795e-07);                   % DAPMP_INV_E_SC
+u_w = single(-50000 + 1500 * (0:100)).';          % u_candidate
+inv_eta = single(1 / 0.95);                       % INV_ETA
+inv_e = single(4.47915795e-07);                   % INV_E_SC
 n = size(vec.in, 2);
 peak = max(abs(vec.lambda));
 st = struct('records', 0, 'exact', 0, 'near_tie', 0, 'fallback', 0, 'h_pairs', 0, 'h_exact', 0, ...
@@ -351,7 +351,7 @@ for i = 1:n
 
     % 3. Power follows the index.
     if typecast(b.p_bat_w(i), 'uint32') ~= typecast(u_w(c_idx + 1), 'uint32')
-        lg = hard_fail(lg, vec, i, max_print, 'p_bat_w %.9g is not dapmp_u_w[%d]', b.p_bat_w(i), c_idx);
+        lg = hard_fail(lg, vec, i, max_print, 'p_bat_w %.9g is not u_candidate[%d]', b.p_bat_w(i), c_idx);
     end
     if c_idx == m_idx && typecast(b.p_bat_w(i), 'uint32') ~= typecast(vec.p_bat_w(i), 'uint32')
         lg = hard_fail(lg, vec, i, max_print, 'p_bat_w %.9g vs MATLAB %.9g', b.p_bat_w(i), vec.p_bat_w(i));
@@ -364,9 +364,9 @@ for i = 1:n
         lg = hard_fail(lg, vec, i, max_print, 'lambda %.9g vs MATLAB %.9g', b.lambda(i), vec.lambda(i));
     end
 
-    % 5. Hamiltonian of every candidate. lambda enters H as lambda * d_s, so the lambda
-    % difference of check 4 moves H by up to lam_err * |d_s| on top of rounding, with
-    % |d_s| bounded by 2 |p_s| / eta / E (see test_dapmp_step.c).
+    % 5. Hamiltonian of every candidate. Forward error bound: H = L + lambda*d_s can
+    % cancel when L and lambda*d_s are large with opposite signs, so 1 ULP of rounding
+    % scales with |H| + |lambda*d_s|, not just the post-cancellation |H| (see test_pmp.c).
     c = b.h(:, i);
     mj = vec.h(:, i);
     nan_any = isnan(c) | isnan(mj);
@@ -379,7 +379,8 @@ for i = 1:n
     err = abs(c - mj);
     p_s = p_req - u_w;
     ds_bound = single(2) * abs(p_s) * inv_eta * inv_e;
-    h_tol = single(1e-4) * (single(1) + abs(mj)) + lam_err * ds_bound;
+    term_scale = single(1) + abs(mj) + abs(vec.lambda(i)) * ds_bound;
+    h_tol = single(1e-5) * term_scale + lam_err * ds_bound;
     s.h_pairs = s.h_pairs + nnz(both);
     s.h_exact = s.h_exact + nnz(both & bit_equal(c, mj));
     if any(both)
@@ -427,7 +428,7 @@ end
 function lines = cycle_table(b1, v1, b2, v2, f_clk)
 us = 1e6 / f_clk;
 kind_name = {'US06', 'LA92', 'random', 'edge'};
-lines = {sprintf('Timed dapmp_step call (DWT cycles, h = NULL, interrupts off), core clock %.0f MHz:', f_clk / 1e6), ...
+lines = {sprintf('Timed pmp_step call (DWT cycles, h = NULL, interrupts off), core clock %.0f MHz:', f_clk / 1e6), ...
     sprintf('%-8s %-12s %6s %9s %11s %9s %9s %10s %9s', 'source', 'kind', 'n', 'min', 'mean', 'max', ...
     'min us', 'mean us', 'max us')};
 srcs = {'table', 'network'};

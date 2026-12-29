@@ -1,0 +1,28 @@
+Phase 1 check, 2026-12-29 15:37, MATLAB 25.2.0.2998904 (R2025b), commit e4bc299
+DA-PMP at 40 degC ambient. J_run = objective without the end term, /1e3.
+
+A. References (simulate_controller, double)
+Cycle       Paper  13x48 tab     9x31 tab    Network Tab vs 13x48
+US06        10.82     10.820       10.823     10.824     0.035%
+LA92         4.77      4.773        4.776      4.768     0.058%
+
+B. Double mirror (dapmp_step + run_closed_loop) vs reference
+US06   table    decisions equal 100.00%, max |state diff| 0
+US06   network  decisions equal 100.00%, max |state diff| 0
+LA92   table    decisions equal 100.00%, max |state diff| 0
+LA92   network  decisions equal 100.00%, max |state diff| 0
+
+C/D. 32-bit step. Open loop: decisions along the reference trajectory. Gap: H difference of the two
+chosen candidates relative to |H| (double), on mismatches. Headroom: smallest ratio, over steps
+and competitors, of a competitor's H margin over the winner to the 32-bit error in that margin
+(below 1 the choice can flip). Tight: steps with headroom below 10. Flip: candidates feasible in one
+precision only. Fbk: steps with no feasible candidate. Closed loop: the 32-bit step drives the double plant.
+Cycle  Source   Current    Match  Miss  Max gap Max dP  lam rel Headroom Tight Flip  Fbk |   dJ_run  First max dSoC dSoC end
+US06   table    plain    100.00%     0        0   0.0k    1e-06     2.25     1    0    0 | +0.0000%    NaN        0       +0
+US06   table    stable   100.00%     0        0   0.0k    1e-06     74.2     0    0    0 | +0.0000%    NaN        0       +0
+US06   network  plain    100.00%     0        0   0.0k  6.4e-07     6.16     1    0    0 | +0.0000%    NaN        0       +0
+US06   network  stable   100.00%     0        0   0.0k  6.4e-07     80.7     0    0    0 | +0.0000%    NaN        0       +0
+LA92   table    plain    100.00%     0        0   0.0k  4.3e-06     19.7     0    0    0 | +0.0000%    NaN        0       +0
+LA92   table    stable   100.00%     0        0   0.0k  4.3e-06     20.2     0    0    0 | +0.0000%    NaN        0       +0
+LA92   network  plain    100.00%     0        0   0.0k  5.4e-07    0.661     1    0    0 | +0.0000%    NaN        0       +0
+LA92   network  stable   100.00%     0        0   0.0k  5.4e-07     14.5     0    0    0 | +0.0000%    NaN        0       +0

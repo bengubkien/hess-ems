@@ -1,8 +1,8 @@
 %% Phase 5: closed-loop processor-in-the-loop runs on US06 and LA92
 % PHASE5_PIL simulates the plant in MATLAB (double precision, the loop of
 % run_closed_loop) and takes every battery-power decision from the NUCLEO-G474RE over
-% the binary link (docs/protocol.md). At each 1-s step the board receives the state,
-% the ambient, the demand and the 120-s preview as floats, runs dapmp_step, and returns
+% the binary link (pil_protocol.h). At each 1-s step the board receives the state,
+% the ambient, the demand and the 120-s preview as floats, runs pmp_step, and returns
 % the decision with the DWT cycle count of that call (interrupts off, h = NULL).
 %
 % Each run (2 cycles x 2 co-state sources) is compared with the phase 1 runs:
@@ -11,7 +11,7 @@
 % on decisions, state trajectories and J_run (the objective without the end term).
 % Initial states and the 40 degC ambient are those of phase 1 (Validation.m).
 %
-% Needs the board on COM3 running the variant 3 firmware. Writes
+% Needs the board on COM3 running the Variant 2 (RAM NN) firmware. Writes
 % results/phase5/summary.txt and results/phase5/phase5.mat.
 
 phase5_run();
@@ -84,7 +84,7 @@ us = 1e6 / f_clk;
 L = {'Phase 5: closed-loop processor-in-the-loop, plant in MATLAB, decisions from the board'};
 L{end+1} = sprintf('Date: %s', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 L{end+1} = sprintf('MATLAB: %s', version);
-L{end+1} = 'Link: COM3 at 921600 baud, binary protocol (docs/protocol.md)';
+L{end+1} = 'Link: COM3 at 921600 baud, binary PIL protocol (pil_protocol.h)';
 L{end+1} = 'Board info:';
 L{end+1} = strtrim(info);
 L{end+1} = '';
@@ -99,7 +99,7 @@ for r = runs
         r.J_board / 1e3, r.J_ref / 1e3, r.J_32 / 1e3, r.J_paper_table / 1e3, r.sc_end_board, r.n_fallback); %#ok<AGROW>
 end
 L{end+1} = '';
-L{end+1} = sprintf(['Timed dapmp_step call on the board, every closed-loop step (DWT cycles, h = NULL, ' ...
+L{end+1} = sprintf(['Timed pmp_step call on the board, every closed-loop step (DWT cycles, h = NULL, ' ...
     'interrupts off), core clock %.0f MHz:'], f_clk / 1e6);
 L{end+1} = sprintf('%-5s %-8s %5s %8s %10s %8s %9s %9s %9s %10s', 'Cycle', 'Source', 'n', 'min', 'mean', ...
     'max', 'min us', 'mean us', 'max us', 'max/1 s');

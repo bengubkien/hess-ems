@@ -17,3 +17,4 @@ __pycache__/
 *.mex*
 slprj/
 codegen/
+results/**/*.mat

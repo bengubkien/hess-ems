@@ -1,0 +1,30 @@
+Phase 5: closed-loop processor-in-the-loop, plant in MATLAB, decisions from the board
+Date: 2026-12-29 15:45:32
+MATLAB: 25.2.0.2998904 (R2025b)
+Link: COM3 at 921600 baud, binary PIL protocol (pil_protocol.h)
+Board info:
+variant=2
+cflags=-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard -std=gnu11 -O3 -fno-math-errno -ffunction-sections -fdata-sections -Wall -DUSE_HAL_DRIVER -DSTM32G474xx -DNN_SECTION=.data.nn
+git=741cab5-dirty
+compiler=14.3.1 20250623
+SystemCoreClock=170000000
+FLASH_ACR=0x00040704 latency=4 PRFTEN=1 ICEN=1 DCEN=1
+
+Closed loop at 40 degC ambient. ref = MATLAB double reference (simulate_controller); 32 = MATLAB 32-bit closed loop; both from phase 1.
+J_run = objective without the end term, /1e3. 13x48 = the paper's table, for orientation.
+Cycle Source   Steps    eq ref     eq 32   max dx   lam rel   J board     J ref      J 32   J 13x48   SoC end  Fbk
+US06  table      601   100.00%   100.00%        0   5.1e-07   10.8233   10.8233   10.8233   10.8196    0.3845    0
+US06  network    601   100.00%   100.00%        0   6.6e-07   10.8244   10.8244   10.8244   10.8196    0.3830    0
+LA92  table     1736   100.00%   100.00%        0     2e-06    4.7760    4.7760    4.7760    4.7733    0.5007    0
+LA92  network   1736   100.00%   100.00%        0     5e-07    4.7680    4.7680    4.7680    4.7733    0.5015    0
+
+Timed pmp_step call on the board, every closed-loop step (DWT cycles, h = NULL, interrupts off), core clock 170 MHz:
+Cycle Source       n      min       mean      max    min us   mean us    max us    max/1 s
+US06  table      601     5276     5585.2     5765     31.04     32.85     33.91    0.0034%
+LA92  table     1736     5276     5614.7     5776     31.04     33.03     33.98    0.0034%
+both  table     2337     5276     5607.2     5776     31.04     32.98     33.98    0.0034%
+US06  network    601    86216    86581.2    86836    507.15    509.30    510.80    0.0511%
+LA92  network   1736    86243    86664.0    86876    507.31    509.79    511.04    0.0511%
+both  network   2337    86216    86642.7    86876    507.15    509.66    511.04    0.0511%
+
+PC round trip per step (serial link and MATLAB, not part of the controller): median 15.4 ms, max 17.0 ms. Script wall time 73 s.

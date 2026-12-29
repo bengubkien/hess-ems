@@ -1,0 +1,41 @@
+Phase 4: C controller unit-test vectors on the board
+Date: 2026-12-29 15:43:12
+MATLAB: 25.2.0.2998904 (R2025b)
+Link: COM3 at 921600 baud, binary PIL protocol (pil_protocol.h)
+Board info:
+variant=2
+cflags=-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard -std=gnu11 -O3 -fno-math-errno -ffunction-sections -fdata-sections -Wall -DUSE_HAL_DRIVER -DSTM32G474xx -DNN_SECTION=.data.nn
+git=741cab5-dirty
+compiler=14.3.1 20250623
+SystemCoreClock=170000000
+FLASH_ACR=0x00040704 latency=4 PRFTEN=1 ICEN=1 DCEN=1
+
+ocv: 2013 records, 2001 bit-exact, max |error| 2.38e-07 V, 0 hard failures
+lut: 6916 records, 1252 bit-exact, max |error|/peak 6.38e-08 (peak 244862), 0 hard failures
+nn: 3016 records, 876 bit-exact, max |error|/peak 9.69e-07 (peak 241781), 0 hard failures
+step_lut kind 0 (US06): 601 records, 601 exact decisions, 0 near-ties, 0 fallback, H 17.08% bit-exact (10366 of 60701), max H rel err 6.85e-05, 0 mask mismatches, max lambda err/peak 2.83e-08
+step_lut kind 1 (LA92): 1736 records, 1736 exact decisions, 0 near-ties, 0 fallback, H 14.73% bit-exact (25832 of 175336), max H rel err 3.67e-05, 0 mask mismatches, max lambda err/peak 3.28e-08
+step_lut kind 2 (random): 2000 records, 2000 exact decisions, 0 near-ties, 0 fallback, H 20.36% bit-exact (39735 of 195184), max H rel err 0.000212, 0 mask mismatches, max lambda err/peak 6.46e-08
+step_lut kind 3 (edge): 338 records, 338 exact decisions, 0 near-ties, 30 fallback, H 28.77% bit-exact (6655 of 23128), max H rel err 0.000171, 0 mask mismatches, max lambda err/peak 6.46e-08
+step_lut: 0 hard failures
+step_nn kind 0 (US06): 601 records, 601 exact decisions, 0 near-ties, 0 fallback, H 23.92% bit-exact (14520 of 60701), max H rel err 7.72e-05, 0 mask mismatches, max lambda err/peak 3.64e-08
+step_nn kind 1 (LA92): 1736 records, 1736 exact decisions, 0 near-ties, 0 fallback, H 25.73% bit-exact (45114 of 175336), max H rel err 1.27e-05, 0 mask mismatches, max lambda err/peak 8.08e-09
+step_nn kind 2 (random): 2000 records, 2000 exact decisions, 0 near-ties, 0 fallback, H 24.87% bit-exact (48534 of 195184), max H rel err 0.000415, 0 mask mismatches, max lambda err/peak 5.17e-07
+step_nn kind 3 (edge): 338 records, 338 exact decisions, 0 near-ties, 30 fallback, H 30.53% bit-exact (7060 of 23128), max H rel err 0.00125, 0 mask mismatches, max lambda err/peak 5.82e-07
+step_nn: 0 hard failures
+
+Timed pmp_step call (DWT cycles, h = NULL, interrupts off), core clock 170 MHz:
+source   kind              n       min        mean       max    min us    mean us    max us
+table    0 US06          601      5274      5583.2      5763     31.02      32.84     33.90
+table    1 LA92         1736      5274      5612.7      5774     31.02      33.02     33.96
+table    2 random       2000      4356      5624.1      6085     25.62      33.08     35.79
+table    3 edge          338      1571      5056.3      6055      9.24      29.74     35.62
+table    all            4675      1571      5573.6      6085      9.24      32.79     35.79
+network  0 US06          601     86214     86579.2     86834    507.14     509.29    510.79
+network  1 LA92         1736     86241     86662.0     86874    507.30     509.78    511.02
+network  2 random       2000     85442     86629.4     87062    502.60     509.58    512.13
+network  3 edge          338     82592     86097.7     87053    485.84     506.46    512.08
+network  all            4675     82592     86596.6     87062    485.84     509.39    512.13
+
+RESULT: PASS, 0 hard failures
+Requests: 21295 in 331.0 s on the link (15.54 ms each); script wall time 333.7 s
