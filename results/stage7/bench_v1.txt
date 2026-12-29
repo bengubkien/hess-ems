@@ -1,0 +1,30 @@
+variant=1
+cflags=-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard -std=gnu11 -O3 -fno-math-errno -ffunction-sections -fdata-sections -Wall -DUSE_HAL_DRIVER -DSTM32G474xx
+git=741cab5-dirty
+compiler=14.3.1 20250623
+SystemCoreClock=170000000
+FLASH_ACR=0x00040704 latency=4 PRFTEN=1 ICEN=1 DCEN=1
+check_lut mismatches=0 of 256
+check_nn mismatches=0 of 256
+piece,prefetch,n,first,min,mean_x10,max
+overhead,0,1280,1,1,10,3
+sqrtf,0,1280,25,21,210,25
+fast_expf,0,1280,183,79,791,183
+fast_tanhf,0,1280,192,99,1005,192
+fast_sinhf,0,1280,96,42,557,162
+ocv,0,1280,220,107,1098,220
+lut,0,1280,681,329,3813,681
+nn,0,1280,101781,101409,1017033,101824
+step_lut,0,1280,5599,1784,58285,6341
+step_nn,0,1280,106695,102916,1069198,107371
+overhead,1,1280,1,1,10,2
+sqrtf,1,1280,24,21,210,24
+fast_expf,1,1280,153,79,791,153
+fast_tanhf,1,1280,170,99,1005,170
+fast_sinhf,1,1280,85,42,556,144
+ocv,1,1280,213,107,1098,213
+lut,1,1280,597,329,3813,597
+nn,1,1280,101712,101401,1016308,101744
+step_lut,1,1280,5289,1564,55248,6035
+step_nn,1,1280,106402,102695,1066305,107074
+END

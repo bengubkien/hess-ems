@@ -9,6 +9,8 @@ Release/
 test/build*/
 test/data/*.bin
 firmware/build/
+firmware/.mxproject
+firmware/.settings/
 __pycache__/
 # MATLAB
 *.asv

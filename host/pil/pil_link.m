@@ -1,5 +1,5 @@
 classdef pil_link < handle
-%PIL_LINK PC side of the binary link to the DA-PMP firmware (docs/protocol.md).
+%PIL_LINK PC side of the binary link to the hess-ems firmware.
 %   L = PIL_LINK(PORT, BAUD) opens the serial port (defaults "COM3", 921600; 8N1) and
 %   clears both buffers. The link is request/response: every method sends one frame and
 %   waits for the one reply. Deleting the object (or clearing the last reference) closes

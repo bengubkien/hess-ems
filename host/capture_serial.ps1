@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Talk to the DA-PMP benchmark firmware over the ST-LINK virtual COM port.
+    Talk to the hess-ems benchmark firmware over the ST-LINK virtual COM port.
 
 .DESCRIPTION
     -Command b|i|c   Send that command byte, read lines until "END", write them to -OutFile

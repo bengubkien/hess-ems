@@ -39,7 +39,7 @@ static void test_nn_matches_matlab(void)
         if (rel > max_rel) {
             max_rel = rel;
         }
-        /* Tolerance matches da-pmp's NN check (1e-5 relative to peak). */
+        /* 1e-5 relative to peak accounts for fast_tanhf/fast_sinhf approximation error. */
         if (!(rel <= 1e-5f)) {
             bad++;
         }
